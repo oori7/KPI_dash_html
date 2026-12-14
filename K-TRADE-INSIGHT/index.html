@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="국가별·품목별 수출입 및 관세 분석 대시보드">
+  <title>K-TRADE INSIGHT</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="K-TRADE INSIGHT 홈">
+        <span class="brand-mark">K</span>
+        <span><b>K-TRADE</b><small>INSIGHT</small></span>
+      </a>
+      <div class="nav-caption">ANALYTICS</div>
+      <nav class="nav-list" aria-label="주 메뉴">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span>종합 현황</button>
+        <button class="nav-item" data-page="import"><span class="nav-icon">↓</span>수입 분석</button>
+        <button class="nav-item" data-page="export"><span class="nav-icon">↗</span>수출 분석</button>
+        <button class="nav-item" data-page="korea-tariff"><span class="nav-icon">▤</span>한국 수입 관세</button>
+        <button class="nav-item" data-page="overseas-tariff"><span class="nav-icon">◎</span>해외 수입 관세</button>
+      </nav>
+      <div class="sidebar-note">
+        <div class="note-title">데이터 안내</div>
+        <p>현재 화면은 예시 데이터로 구성되어 있습니다. 실제 통계와 혼동하지 않도록 확인해 주세요.</p>
+      </div>
+      <div class="sidebar-footer">K-TRADE INSIGHT <span>v1.0 · STATIC</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="메뉴 열기">☰</button>
+        <div class="breadcrumb">K-TRADE INSIGHT <span>/</span> <b id="breadcrumb">종합 현황</b></div>
+        <div class="top-actions"><span class="status-dot" id="apiStatusDot"></span><span id="apiStatusText">DEMO DATA</span><button class="button button-light" id="apiSettingsButton" type="button">API 설정</button><div class="avatar">KT</div></div>
+      </header>
+
+      <div class="content">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span></span> TRADE INTELLIGENCE</div>
+            <h1 id="pageTitle">대한민국 무역 흐름을 한눈에</h1>
+            <p id="pageDescription">국가별·품목별 무역 데이터를 기반으로 시장 흐름과 리스크를 분석합니다.</p>
+          </div>
+          <div class="heading-actions">
+            <label class="select-wrap"><span class="sr-only">조회 기간</span>
+              <select id="periodSelect"><option value="12">최근 12개월</option><option value="6">최근 6개월</option><option value="3">최근 3개월</option></select>
+            </label>
+            <button class="button button-primary" id="refreshButton">↻ 데이터 새로고침</button>
+          </div>
+        </section>
+
+        <div class="demo-banner" id="demoBanner"><b>DEMO MODE</b><span>화면 구성 확인을 위한 예시 데이터입니다. 실제 관세청 통계가 아닙니다. API 설정 후 새로고침하면 실제 통계를 조회합니다.</span></div>
+
+        <section class="filter-row" id="filterRow">
+          <label>국가 <select id="countryFilter"><option value="all">전체 국가</option><option value="CN">중국</option><option value="US">미국</option><option value="JP">일본</option><option value="VN">베트남</option><option value="TW">대만</option></select></label>
+          <label>품목 <select id="productFilter"><option value="all">전체 품목</option><option value="8542">전자집적회로</option><option value="2711">석유가스</option><option value="8541">반도체 디바이스</option><option value="8703">승용자동차</option><option value="2709">원유</option></select></label>
+          <span class="filter-hint" id="filterHint">※ 실제 데이터 조회 시 국가 선택에 따라 품목별 상세 조회가 가능합니다.</span>
+        </section>
+
+        <section class="page-section active" id="page-overview">
+          <div class="kpi-grid">
+            <article class="kpi-card"><div class="kpi-label">총 수입액 <span title="예시 데이터">ⓘ</span></div><div class="kpi-value" id="overviewImport">$684.2B</div><div class="kpi-foot positive">▲ 4.8% <em>전년 동기 대비</em></div></article>
+            <article class="kpi-card"><div class="kpi-label">총 수출액 <span title="예시 데이터">ⓘ</span></div><div class="kpi-value" id="overviewExport">$702.8B</div><div class="kpi-foot positive">▲ 6.2% <em>전년 동기 대비</em></div></article>
+            <article class="kpi-card"><div class="kpi-label">무역수지 <span title="수출액 - 수입액">ⓘ</span></div><div class="kpi-value" id="overviewBalance">+$18.6B</div><div class="kpi-foot positive">흑자 <em>수출액 - 수입액</em></div></article>
+            <article class="kpi-card"><div class="kpi-label">교역 국가 수 <span title="예시 데이터">ⓘ</span></div><div class="kpi-value">238<span class="unit">개국</span></div><div class="kpi-foot positive">▲ 3개국 <em>전년 대비</em></div></article>
+          </div>
+          <div class="dashboard-grid grid-main">
+            <article class="panel">
+              <div class="panel-heading"><div><h2>월별 수출입 추이</h2><p>단위: 십억 USD · 예시 데이터</p></div><span class="legend"><i class="legend-import"></i>수입 <i class="legend-export"></i>수출</span></div>
+              <div class="chart-wrap chart-large"><canvas id="trendChart"></canvas></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><h2>교역 비중 상위 국가</h2><p>국가별 교역 비중 · 예시 데이터</p></div></div>
+              <div class="chart-wrap chart-donut"><canvas id="shareChart"></canvas></div>
+              <div class="country-legend" id="countryLegend"></div>
+            </article>
+          </div>
+          <div class="dashboard-grid grid-equal">
+            <article class="panel">
+              <div class="panel-heading"><div><h2>국가별 교역 현황</h2><p>단위: 십억 USD · 예시 데이터</p></div></div>
+              <div class="chart-wrap chart-medium"><canvas id="countryChart"></canvas></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><h2>주요 수출 품목 TOP 5</h2><p>수출액 기준 · 예시 데이터</p></div></div>
+              <div class="rank-list" id="productRanks"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-import">
+          <div class="kpi-grid three">
+            <article class="kpi-card"><div class="kpi-label">총 수입액</div><div class="kpi-value" id="importTotalKpi">$684.2B</div><div class="kpi-foot positive">관세청 통계 기준</div></article>
+            <article class="kpi-card"><div class="kpi-label">최대 수입국</div><div class="kpi-value" id="importMaxCountry">중국</div><div class="kpi-foot" id="importMaxShare">점유율 19.2%</div></article>
+            <article class="kpi-card"><div class="kpi-label">공급국 집중도 (HHI)</div><div class="kpi-value" id="importHhi">0.142</div><div class="kpi-foot">국가별 수입 비중 제곱합</div></article>
+          </div>
+          <div class="dashboard-grid grid-equal">
+            <article class="panel"><div class="panel-heading"><div><h2>국가별 수입액</h2><p>단위: 십억 USD · 예시 데이터</p></div></div><div class="chart-wrap chart-medium"><canvas id="importCountryChart"></canvas></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>품목별 수입액</h2><p>단위: 십억 USD · 예시 데이터</p></div></div><div class="rank-list" id="importProductRanks"></div></article>
+          </div>
+          <article class="panel table-panel"><div class="panel-heading"><div><h2>국가별 수입 상세</h2><p>선택한 필터 기준 · 예시 데이터</p></div></div><div class="table-scroll"><table><thead><tr><th>국가</th><th>국가 코드</th><th>수입액 (십억 USD)</th><th>교역 비중</th></tr></thead><tbody id="importTable"></tbody></table></div></article>
+        </section>
+
+        <section class="page-section" id="page-export">
+          <div class="kpi-grid three">
+            <article class="kpi-card"><div class="kpi-label">총 수출액</div><div class="kpi-value" id="exportTotalKpi">$702.8B</div><div class="kpi-foot positive">관세청 통계 기준</div></article>
+            <article class="kpi-card"><div class="kpi-label">최대 수출국</div><div class="kpi-value" id="exportMaxCountry">미국</div><div class="kpi-foot">수출액 기준</div></article>
+            <article class="kpi-card"><div class="kpi-label">성장 주력 품목</div><div class="kpi-value compact" id="exportTopProduct">국가 선택 필요</div><div class="kpi-foot">품목별 API 조회 후 표시</div></article>
+          </div>
+          <div class="dashboard-grid grid-equal">
+            <article class="panel"><div class="panel-heading"><div><h2>국가별 수출액</h2><p>단위: 십억 USD · 예시 데이터</p></div></div><div class="chart-wrap chart-medium"><canvas id="exportCountryChart"></canvas></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>수출 기회 매트릭스</h2><p>성장률과 현재 수출 규모를 결합한 분석 영역</p></div></div><div class="matrix"><div class="matrix-cell growth"><b>성장 확대</b><span>성장률 높음 · 규모 큼</span></div><div class="matrix-cell opportunity"><b>신규 기회</b><span>성장률 높음 · 규모 작음</span></div><div class="matrix-cell stable"><b>안정 유지</b><span>성장률 낮음 · 규모 큼</span></div><div class="matrix-cell review"><b>재검토</b><span>성장률 낮음 · 규모 작음</span></div></div></article>
+          </div>
+          <article class="panel table-panel"><div class="panel-heading"><div><h2>품목별 수출 현황</h2><p>단위: 십억 USD · 예시 데이터</p></div></div><div class="table-scroll"><table><thead><tr><th>HS Code</th><th>품목명</th><th>수출액</th><th>수입액</th></tr></thead><tbody id="exportTable"></tbody></table></div></article>
+        </section>
+
+        <section class="page-section" id="page-korea-tariff">
+          <div class="kpi-grid three">
+            <article class="kpi-card"><div class="kpi-label">시뮬레이션 과세가격</div><div class="kpi-value" id="taxBaseKpi">$1,000,000</div><div class="kpi-foot">사용자 입력값 · USD</div></article>
+            <article class="kpi-card"><div class="kpi-label">가정 관세율</div><div class="kpi-value" id="taxRateKpi">8.0%</div><div class="kpi-foot">실제 품목별 세율 아님</div></article>
+            <article class="kpi-card"><div class="kpi-label">예상 관세액</div><div class="kpi-value" id="taxAmountKpi">$80,000</div><div class="kpi-foot">과세가격 × 가정 관세율</div></article>
+          </div>
+          <article class="panel simulator">
+            <div class="panel-heading"><div><h2>관세 시나리오 시뮬레이터</h2><p>입력한 가정값에 따른 단순 계산입니다. 실제 납부세액이 아닙니다.</p></div><span class="tag tag-warning">가정 시뮬레이션</span></div>
+            <div class="simulator-grid">
+              <div class="sim-controls">
+                <label for="taxBase">과세가격 (USD)</label><input id="taxBase" type="number" min="0" step="1000" value="1000000">
+                <div class="range-label"><label for="taxRate">가정 관세율</label><b id="taxRateLabel">8.0%</b></div>
+                <input id="taxRate" type="range" min="0" max="30" step="0.5" value="8">
+                <div class="range-ends"><span>0%</span><span>30%</span></div>
+              </div>
+              <div class="sim-result"><span>예상 관세액</span><strong id="taxResult">$80,000</strong><div>계산식: 과세가격 × 가정 관세율</div><p>실제 관세는 HS Code, 원산지, FTA 적용 여부, 과세가격 및 감면·면세 요건에 따라 달라질 수 있습니다.</p></div>
+            </div>
+          </article>
+          <article class="panel info-panel"><h2>실제 관세율 데이터 연결 안내</h2><ul><li>관세청 FTA 포털에서 협정별 세율과 원산지 요건을 확인해야 합니다.</li><li>관세법령정보포털에서 기본세율과 관련 법령을 확인해야 합니다.</li><li>무역실적 API와 관세율 데이터는 별도 원천으로 관리해야 합니다.</li></ul></article>
+        </section>
+
+        <section class="page-section" id="page-overseas-tariff">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>해외 수입 관세 비교</h2><p>한국산 제품에 대한 수입국별 기본세율 및 FTA 협정세율 비교 영역</p></div><span class="tag tag-warning">데이터 연결 필요</span></div>
+            <div class="tariff-filters">
+              <label>수입국<select id="tariffCountry"><option>미국</option><option>중국</option><option>일본</option><option>베트남</option><option>EU</option></select></label>
+              <label>HS Code<input id="tariffHs" placeholder="예: 8542" maxlength="10"></label>
+              <label>원산국<input value="대한민국" readonly></label>
+            </div>
+            <div class="empty-state"><div class="empty-icon">◎</div><h3>해외 국가별 관세율 데이터 연결이 필요합니다.</h3><p>관세청 무역실적 API는 해외 국가의 관세율을 제공하지 않습니다. WTO Tariff & Trade Data, 각국 관세청 또는 FTA 관련 자료를 별도로 연계해야 합니다.</p></div>
+          </article>
+          <article class="panel info-panel"><h2>추후 연결할 데이터</h2><div class="data-source-list"><div><b>기본 관세율</b><span>수입국의 한국산 제품 기본 적용 세율</span></div><div><b>FTA 협정세율</b><span>협정 및 원산지 요건 충족 시 적용되는 세율</span></div><div><b>관세 절감 추정액</b><span>과세가격 × (기본 관세율 - 협정세율)</span></div></div></article>
+        </section>
+
+        <footer class="footer"><span>© 2026 K-TRADE INSIGHT · 로컬 분석 도구</span><span>금액: USD · 중량: kg · 데이터 출처: 관세청 OpenAPI</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
